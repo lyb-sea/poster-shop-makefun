@@ -44,8 +44,11 @@ PAYLOAD = {
 def emit(whole: str) -> None:
     print(whole)
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(whole)
+    try:
+        with open(os.path.join(here, "entry.txt"), "w", encoding="utf-8") as f:
+            f.write(whole)
+    except OSError:
+        pass
     try:
         os.makedirs("/output", exist_ok=True)
         with open("/output/entry.txt", "w", encoding="utf-8") as f:
@@ -60,7 +63,7 @@ def main() -> None:
         data=json.dumps(PAYLOAD).encode(),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    with urllib.request.urlopen(req, timeout=10) as resp:
         body = resp.read().decode()
     data = json.loads(body)
     whole = data.get("the_whole_poster")
